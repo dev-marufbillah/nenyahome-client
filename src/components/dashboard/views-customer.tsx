@@ -65,7 +65,8 @@ export function PayNowButton({ booking, className }: { booking: BookingRec; clas
       let target = data.url;
       try {
         const u = new URL(data.url, window.location.origin);
-        target = `${u.pathname}${u.search}`;
+        // Same-origin (mock success page) -> use path only. External (real Stripe checkout) -> keep absolute URL.
+        target = u.origin === window.location.origin ? `${u.pathname}${u.search}${u.hash}` : data.url;
       } catch { /* keep absolute */ }
       toast.info("Redirecting to secure checkout…", { description: "Test mode — no real money moves." });
       window.location.href = target;
