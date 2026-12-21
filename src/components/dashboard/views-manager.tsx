@@ -411,7 +411,13 @@ export function ManagerBookings() {
             { key: "dates", label: "Dates · guests", render: (b: BookingRec) => <span className="whitespace-nowrap">{formatDate(b.checkIn)} → {formatDate(b.checkOut)}<span className="block text-xs text-neutral-400">{b.guests} guest(s) · {b.purpose}</span></span> },
             { key: "location", label: "Location", render: (b: BookingRec) => propOf(b)?.location || "—" },
             { key: "total", label: "Total", render: (b: BookingRec) => <strong className="whitespace-nowrap text-ink">{formatBDT(b.total)}</strong> },
-            { key: "status", label: "Status", render: (b: BookingRec) => <StatusBadge status={b.status} /> },
+            { key: "status", label: "Status", render: (b: BookingRec) => (
+              <span className="flex flex-col items-start gap-1">
+                <StatusBadge status={b.status} />
+                {b.status === "completed" && (b.paymentStatus === "paid"
+                  ? <span className="whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">Paid ✓</span>
+                  : <span className="whitespace-nowrap rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 ring-1 ring-amber-200">Awaiting guest payment</span>)}
+              </span>) },
             { key: "actions", label: "Actions", render: (b: BookingRec) => (
               <span className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => setExpanded(expanded === b.id ? null : b.id)} className="rounded-full bg-mist px-3.5 py-2 text-[12px] font-bold text-ink transition hover:bg-skyframe" aria-expanded={expanded === b.id}>Details</button>
@@ -438,6 +444,7 @@ export function ManagerBookings() {
               <div className="flex justify-between"><dt className="text-neutral-500">Contact</dt><dd className="font-semibold text-ink">{current.contactNumber}</dd></div>
               <div className="flex justify-between"><dt className="text-neutral-500">Total (fixed)</dt><dd className="font-bold text-ink">{formatBDT(current.total)}</dd></div>
               <div className="flex justify-between"><dt className="text-neutral-500">Status</dt><dd><StatusBadge status={current.status} /></dd></div>
+              <div className="flex justify-between"><dt className="text-neutral-500">Payment</dt><dd className="font-semibold text-ink">{current.paymentStatus === "paid" ? "Paid ✓" : current.status === "completed" ? "Awaiting guest payment" : "Not due yet"}</dd></div>
             </dl>
             <div>
               <p className="text-[12px] font-bold uppercase tracking-wide text-wood">Special requirements</p>

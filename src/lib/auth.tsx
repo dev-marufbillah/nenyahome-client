@@ -1,8 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { DEMO_PASSWORDS, users as seedUsers, type Role, type UserRec } from "./data";
-import { apiFetch } from "./api";
+import type { Role } from "./data";
 import { authClient, signIn, signOut, signUp } from "./auth-client";
 
 export interface SessionUser { id: string; name: string; email: string; role: Role; image?: string; contact?: string }
@@ -12,7 +11,6 @@ interface AuthCtx {
   ready: boolean;
   login: (email: string, password: string) => Promise<SessionUser>;
   register: (input: { name: string; email: string; password: string; contact: string; image?: string }) => Promise<SessionUser>;
-  loginAsDemo: (email: string) => Promise<SessionUser>;
   loginWithGoogle: (callbackURL?: string) => Promise<void>;
   logout: () => void;
   setUser: (u: SessionUser | null) => void;
@@ -44,12 +42,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const router = useRouter();
   const adopted = useRef(false);
-
-  const applyServerUser = useCallback((u: UserRec, token?: string) => {
-    const su: SessionUser = { id: u.id, name: u.name, email: u.email, role: u.role, image: u.image, contact: u.contact };
-    setUserState(su); persist(su, token);
-    return su;
-  }, []);
 
   const applyBaUser = useCallback((u: BaUser, token?: string) => {
     const su: SessionUser = {
@@ -88,28 +80,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const clean = email.trim().toLowerCase();
-    // 1) Better Auth email/password (MongoDB adapter) — the real account system.
+    // Better Auth email/password (MongoDB adapter) is the ONLY password
+    // sign-in path. There is no demo/dev-login fallback of any kind.
+    let res;
     try {
-      const res = await signIn.email({ email: clean, password });
-      const u = (res?.data?.user || null) as BaUser | null;
-      if (u?.id) return applyBaUser(u, await fetchBaToken());
-      // Wrong BA credentials fall through to the seeded-demo check below.
-    } catch { /* fall through to demo dev-login */ }
-    // 2) Seeded demo accounts via the server dev-login (password verified server-side).
-    try {
-      const data = await apiFetch<{ token: string; user: UserRec }>("/api/auth/dev-login", { method: "POST", body: JSON.stringify({ email: clean, password }) });
-      if (data?.user) return applyServerUser(data.user, data.token);
-    } catch { /* next fallback */ }
-    // 3) Offline preview only (no network at all): seeded demo accounts.
-    const demo = seedUsers.find((u) => u.email.toLowerCase() === clean);
-    if (demo && DEMO_PASSWORDS[clean] === password) return applyServerUser(demo);
-    throw new Error(demo ? "Incorrect password for this demo account. Check the password shown on the demo buttons." : "Invalid email or password. New here? Create an account first.");
-  }, [applyBaUser, applyServerUser]);
-
-  const loginAsDemo = useCallback(async (email: string) => {
-    const pw = DEMO_PASSWORDS[email] || "Customer#123";
-    return login(email, pw);
-  }, [login]);
+      res = await signIn.email({ email: clean, password });
+    } catch {
+      throw new Error("Could not reach the login service. Please try again.");
+    }
+    const u = (res?.data?.user || null) as BaUser | null;
+    if (!u?.id) throw new Error(res?.error?.message || "Invalid email or password.");
+    return applyBaUser(u, await fetchBaToken());
+  }, [applyBaUser]);
 
   const loginWithGoogle = useCallback(async (callbackURL = "/login") => {
     await signIn.social({ provider: "google", callbackURL });
@@ -117,7 +99,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(async (input: { name: string; email: string; password: string; contact: string; image?: string }) => {
     const email = input.email.trim().toLowerCase();
-    if (seedUsers.some((u) => u.email.toLowerCase() === email)) throw new Error("This is a demo account email — please use the demo login buttons instead.");
     // Real account creation in Better Auth (MongoDB). Role is forced to
     // "customer" server-side (additionalFields role input:false) — never
     // taken from user input.
@@ -136,7 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.push("/"); router.refresh();
   }, [router]);
 
-  return <Ctx.Provider value={{ user, ready, login, register, loginAsDemo, loginWithGoogle, logout, setUser }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, ready, login, register, loginWithGoogle, logout, setUser }}>{children}</Ctx.Provider>;
 }
 
 export function useAuth() {

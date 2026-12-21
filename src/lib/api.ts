@@ -7,12 +7,6 @@ export function getToken(): string | null {
   if (typeof window === "undefined") return null;
   return localStorage.getItem("nh-token");
 }
-export function demoUserHeader(): Record<string, string> {
-  if (typeof window === "undefined") return {};
-  const raw = localStorage.getItem("nh-user");
-  if (!raw) return {};
-  try { const u = JSON.parse(raw); return u?.id ? { "x-demo-user": u.id } : {}; } catch { return {}; }
-}
 
 export async function apiFetch<T = unknown>(path: string, init: RequestInit = {}, timeoutMs = 30000): Promise<T> {
   const ctrl = new AbortController();
@@ -25,7 +19,6 @@ export async function apiFetch<T = unknown>(path: string, init: RequestInit = {}
       headers: {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...demoUserHeader(),
         ...(init.headers || {}),
       },
     });

@@ -6,9 +6,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Eye, EyeOff, Lock, Mail, ShieldCheck, KeyRound, Building2, UserRound } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useAuth, dashboardPath } from "@/lib/auth";
-import { DEMO_PASSWORDS } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/Logo";
 
@@ -19,7 +18,7 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 function LoginInner() {
-  const { login, loginAsDemo, loginWithGoogle, user, ready } = useAuth();
+  const { login, loginWithGoogle, user, ready } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
   const [showPw, setShowPw] = useState(false);
@@ -37,15 +36,6 @@ function LoginInner() {
     try {
       const u = await login(v.email, v.password);
       toast.success(`Welcome back, ${u.name.split(" ")[0]}!`);
-      finish(u.role);
-    } catch (e) { setError((e as Error).message); }
-  };
-
-  const demoLogin = async (email: string) => {
-    setError(null);
-    try {
-      const u = await loginAsDemo(email);
-      toast.success(`Signed in as ${u.name} (${u.role})`, { description: `Demo password: ${DEMO_PASSWORDS[email]}` });
       finish(u.role);
     } catch (e) { setError((e as Error).message); }
   };
@@ -111,15 +101,6 @@ function LoginInner() {
 
           <p className="mt-4 text-center text-sm text-neutral-500">New to NenyaHome? <Link href="/register" className="font-bold text-wood hover:text-ink">Create an account</Link></p>
 
-          <div className="mt-7 rounded-[22px] bg-mist p-4">
-            <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-wide text-neutral-500"><ShieldCheck className="h-4 w-4 text-wood" /> Demo accounts — one tap each</p>
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              <button type="button" onClick={() => demoLogin("admin@nenyahome.com")} className="rounded-full bg-ink px-3 py-2.5 text-[12px] font-bold text-white transition hover:bg-wood"><KeyRound className="mr-1 inline h-3.5 w-3.5" /> Admin</button>
-              <button type="button" onClick={() => demoLogin("manager@nenyahome.com")} className="rounded-full bg-white px-3 py-2.5 text-[12px] font-bold text-ink ring-1 ring-black/10 transition hover:bg-skyframe"><Building2 className="mr-1 inline h-3.5 w-3.5 text-wood" /> Manager</button>
-              <button type="button" onClick={() => demoLogin("customer@nenyahome.com")} className="rounded-full bg-white px-3 py-2.5 text-[12px] font-bold text-ink ring-1 ring-black/10 transition hover:bg-skyframe"><UserRound className="mr-1 inline h-3.5 w-3.5 text-wood" /> Customer</button>
-            </div>
-            <p className="mt-2.5 text-[11px] leading-relaxed text-neutral-400">admin@nenyahome.com · manager@nenyahome.com · customer@nenyahome.com <UserRound className="hidden" /></p>
-          </div>
         </div>
       </div>
     </main>

@@ -123,10 +123,6 @@ export const users: UserRec[] = [
   { id: "u-manager-2", name: "Sharmin Akter", email: "manager2@nenyahome.com", role: "manager", status: "active", contact: "+8801700000003", businessId: "b-2", createdAt: "2026-01-08T09:00:00.000Z" },
   { id: "u-customer", name: "Demo Customer", email: "customer@nenyahome.com", role: "customer", status: "active", contact: "+8801700000004", createdAt: "2026-01-10T09:00:00.000Z" },
 ];
-export const DEMO_PASSWORDS: Record<string, string> = {
-  "admin@nenyahome.com": "Admin#123", "manager@nenyahome.com": "Manager#123",
-  "manager2@nenyahome.com": "Manager#123", "customer@nenyahome.com": "Customer#123",
-};
 export const businesses = [
   { id: "b-1", ownerId: "u-manager-1", name: "Skyline Stays Ltd", description: "Verified property manager for premium city homes and villas in Dhaka and Chattogram.", contact: "+8801700000002", address: "House 12, Road 5, Gulshan-1, Dhaka 1212", image: img(IMG.modernHouse, 800) },
   { id: "b-2", ownerId: "u-manager-2", name: "GreenNest Properties", description: "Family homes, cottages and duplexes across Sylhet, Khulna and Cox's Bazar.", contact: "+8801700000003", address: "Zindabazar, Sylhet 3100", image: img(IMG.cabin, 800) },

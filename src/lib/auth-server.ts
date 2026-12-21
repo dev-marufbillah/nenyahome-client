@@ -9,9 +9,8 @@ import { jwt } from "better-auth/plugins";
  *  - email/password + Google (when GOOGLE_CLIENT_ID/SECRET set)
  *  - MongoDB adapter, JWT plugin (JWKS at /api/auth/jwks for Express verification)
  *  - role defaults to "customer" and can never be set from sign-up input
- * Until the owner provides Atlas/Google keys the route returns a clear 503
- * and the UI uses the seeded dev-login — the wiring below goes live simply
- * by setting the env vars (see .env.example / README).
+ * This is the ONLY login system. There is no dev-login or demo fallback:
+ * without the env vars the route returns a clear 503.
  */
 function buildAuth() {
   const uri = process.env.MONGODB_URI;

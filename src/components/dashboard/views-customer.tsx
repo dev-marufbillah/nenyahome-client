@@ -59,7 +59,7 @@ export function PayNowButton({ booking, className }: { booking: BookingRec; clas
   const pay = async () => {
     setBusy(true);
     try {
-      const data = await apiFetch<{ url: string; txnId: string; mock?: boolean }>("/api/payments/create-session", {
+      const data = await apiFetch<{ url: string; txnId: string }>("/api/payments/create-session", {
         method: "POST", body: JSON.stringify({ bookingId: booking.id }),
       });
       let target = data.url;
@@ -71,14 +71,10 @@ export function PayNowButton({ booking, className }: { booking: BookingRec; clas
       toast.info("Redirecting to secure checkout…", { description: "Test mode — no real money moves." });
       window.location.href = target;
     } catch (e) {
-      const msg = (e as Error).message || "";
-      if (/fetch|network|load failed/i.test(msg)) {
-        const txn = `txn_${Date.now().toString(36)}`;
-        window.location.href = `/dashboard/customer/payments/success?bookingId=${booking.id}&txn=${txn}&session_id=mock_${txn}&mock=1`;
-      } else {
-        toast.error("Payment could not start", { description: msg });
-        setBusy(false);
-      }
+      // No mock fallback: if checkout cannot start, tell the guest and stop.
+      const msg = (e as Error).message || "Please try again.";
+      toast.error("Payment could not start", { description: msg });
+      setBusy(false);
     }
   };
   return (
