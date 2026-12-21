@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* NenyaHome design tokens */
+:root {
+  --ink: #111111;
+  --mist: #f3f4f6;
+  --sky: #a9cbe5;
+  --wood: #8a4f24;
+}
+html { scroll-behavior: auto; }
+html { overflow-x: clip; }
+  body { @apply bg-white text-ink font-sans antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
+::selection { background: #111111; color: #ffffff; }
+
+/* Visible focus everywhere (WCAG AA) */
+:focus-visible { outline: 3px solid #8a4f24; outline-offset: 2px; border-radius: 6px; }
+
+/* Thin elegant scrollbars for shelf rails */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Wooden shelf plank */
+.shelf-plank {
+  background: linear-gradient(180deg, #9b5a2b 0%, #8a4f24 55%, #6e3e1b 100%);
+  box-shadow: 0 14px 18px -8px rgba(17, 17, 17, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Warm paper for the story book (very subtle) */
+.paper {
+  background-color: #fdfbf7;
+  background-image:
+    radial-gradient(rgba(138, 79, 36, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 17, 17, 0.04) 0, rgba(17, 17, 17, 0) 48px);
+  background-size: 22px 22px, 100% 100%;
+}
+
+/* Book 3D helpers */
+.book-scene { perspective: 2200px; }
+.book-sheet { transform-style: preserve-3d; }
+.book-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+
+/* Inputs shared rhythm */
+.field { @apply w-full rounded-full border border-neutral-300 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-neutral-400 focus:border-wood; }
+.field-textarea { @apply rounded-[20px]; }
+label.field-label { @apply mb-1.5 block text-[13px] font-semibold text-neutral-700; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
