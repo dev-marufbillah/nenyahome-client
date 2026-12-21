@@ -1,7 +1,6 @@
 import Hero from "@/components/Hero";
 import IntroLoader from "@/components/IntroLoader";
-import { StaticStageList } from "@/components/VirtualTour";
-import VideoTour from "@/components/VideoTour";
+import VirtualTour, { StaticStageList } from "@/components/VirtualTour";
 import StoryBook, { StaticBookPages } from "@/components/StoryBook";
 import ShelfGallery from "@/components/ShelfGallery";
 import { FeaturedSection, HowItWorks, CategoriesSection, WhySection, Testimonials, PartnerCTA } from "@/components/HomeSections";
@@ -26,7 +25,7 @@ export default async function HomePage() {
     <IntroLoader>
       <Hero image={content.heroImage} badgeCount={content.heroBadgeCount} stat={content.heroStat} featured={featuredProperty} thumbs={thumbs} />
       <noscript><StaticStageList stages={content.tourStages} /></noscript>
-      <VideoTour stages={content.tourStages} />
+      <VirtualTour stages={content.tourStages} />
       <FeaturedSection properties={featured} />
       <HowItWorks />
       <noscript><StaticBookPages pages={content.bookPages} /></noscript>
