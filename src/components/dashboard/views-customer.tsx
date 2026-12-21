@@ -149,7 +149,7 @@ export function CustomerOverview() {
 export function CustomerBookings() {
   const [bookings, setBookings] = useMyBookings();
   const cancel = async (b: BookingRec) => {
-    try { await apiFetch(`/api/bookings/${b.id}/status`, { method: "PATCH", body: JSON.stringify({ status: "cancelled" }) }, 5000); } catch { /* local fallback */ }
+    try { await apiFetch(`/api/bookings/${b.id}/status`, { method: "PATCH", body: JSON.stringify({ status: "cancelled" }) }); } catch { /* local fallback */ }
     setBookings((prev) => prev.map((x) => x.id === b.id ? { ...x, status: "cancelled" } : x));
     toast.success("Booking cancelled", { description: "No charge — payment was never taken." });
   };

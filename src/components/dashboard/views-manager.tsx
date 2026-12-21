@@ -48,7 +48,7 @@ const customerName = (id: string) => seedUsers.find((u) => u.id === id)?.name ||
 const propOf = (b: BookingRec) => seedProperties.find((p) => p.id === b.propertyId);
 
 async function patchBookingStatus(setter: React.Dispatch<React.SetStateAction<BookingRec[]>>, id: string, status: BookingRec["status"], successMsg: string) {
-  try { await apiFetch(`/api/bookings/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }, 5000); } catch { /* demo fallback */ }
+  try { await apiFetch(`/api/bookings/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }); } catch { /* demo fallback */ }
   setter((prev) => prev.map((b) => b.id === id ? { ...b, status } : b));
   toast.success(successMsg);
 }

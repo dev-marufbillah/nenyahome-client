@@ -97,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch { /* fall through to demo dev-login */ }
     // 2) Seeded demo accounts via the server dev-login (password verified server-side).
     try {
-      const data = await apiFetch<{ token: string; user: UserRec }>("/api/auth/dev-login", { method: "POST", body: JSON.stringify({ email: clean, password }) }, 5000);
+      const data = await apiFetch<{ token: string; user: UserRec }>("/api/auth/dev-login", { method: "POST", body: JSON.stringify({ email: clean, password }) });
       if (data?.user) return applyServerUser(data.user, data.token);
     } catch { /* next fallback */ }
     // 3) Offline preview only (no network at all): seeded demo accounts.

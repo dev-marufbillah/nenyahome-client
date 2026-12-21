@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 const userName = (id: string) => seedUsers.find((u) => u.id === id)?.name || "NenyaHome user";
 
 async function tryApi(path: string, init?: RequestInit) {
-  try { return await apiFetch(path, init || {}, 5000); } catch { return null; }
+  try { return await apiFetch(path, init || {}); } catch { return null; }
 }
 
 /* ---------------- Overview ---------------- */

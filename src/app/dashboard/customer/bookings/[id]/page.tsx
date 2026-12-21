@@ -57,7 +57,7 @@ export default function BookingDetailPage({ params }: { params: { id: string } }
       customerId: user?.id || booking.customerId, customerName: user?.name || "Guest",
       rating, comment: comment.trim(), createdAt: new Date().toISOString(),
     };
-    try { await apiFetch(`/api/bookings/${booking.id}/review`, { method: "POST", body: JSON.stringify({ rating, comment: comment.trim() }) }, 5000); } catch { /* demo fallback below */ }
+    try { await apiFetch(`/api/bookings/${booking.id}/review`, { method: "POST", body: JSON.stringify({ rating, comment: comment.trim() }) }); } catch { /* demo fallback below */ }
     setLocalReview(rec);
     setReviewBusy(false);
     toast.success("Thank you! Your review is live on the property page.");
@@ -66,7 +66,7 @@ export default function BookingDetailPage({ params }: { params: { id: string } }
   const submitReport = async (e: FormEvent) => {
     e.preventDefault();
     if (reportText.trim().length < 5) { toast.error("Please describe the issue briefly."); return; }
-    try { await apiFetch(`/api/bookings/${booking.id}/report`, { method: "POST", body: JSON.stringify({ description: reportText.trim() }) }, 5000); } catch { /* demo */ }
+    try { await apiFetch(`/api/bookings/${booking.id}/report`, { method: "POST", body: JSON.stringify({ description: reportText.trim() }) }); } catch { /* demo */ }
     setReported(true);
     toast.success("Issue reported", { description: "NenyaHome admin can now see it in the admin dashboard." });
   };
