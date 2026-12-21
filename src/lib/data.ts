@@ -21,8 +21,9 @@ export interface BookingRec {
   guests: number; purpose: string; contactNumber: string; specialRequirements?: string;
   pricePerNight: number; nights: number; total: number; propertyName: string; featuresSnapshot: FeatureRec[];
   status: BookingStatus; paymentStatus: PaymentStatus; createdAt: string;
+  customerName?: string; // enriched by the API (real account name)
 }
-export interface PaymentRec { id: string; txnId: string; bookingId: string; customerId: string; managerId: string; amountBDT: number; amountUSDcents: number; currency: string; method: string; status: string; gateway: string; createdAt: string }
+export interface PaymentRec { id: string; txnId: string; bookingId: string; customerId: string; managerId: string; amountBDT: number; amountUSDcents: number; currency: string; method: string; status: string; gateway: string; createdAt: string; customerName?: string }
 export interface ReviewRec { id: string; bookingId: string; propertyId: string; customerId: string; customerName: string; rating: number; comment: string; createdAt: string }
 export interface PartnerApplication { id: string; businessName: string; ownerName: string; email: string; contact: string; address: string; description: string; status: "pending" | "approved" | "rejected"; createdAt: string }
 export interface IssueRec { id: string; bookingId: string; reporterId: string; description: string; status: "open" | "resolved"; createdAt: string }

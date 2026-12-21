@@ -44,7 +44,7 @@ export function useManagerBookings(): [BookingRec[], React.Dispatch<React.SetSta
   return [list, setList];
 }
 
-const customerName = (id: string) => seedUsers.find((u) => u.id === id)?.name || "NenyaHome guest";
+const customerName = (id: string, known?: string) => known || seedUsers.find((u) => u.id === id)?.name || "NenyaHome guest";
 const propOf = (b: BookingRec) => seedProperties.find((p) => p.id === b.propertyId);
 
 async function patchBookingStatus(setter: React.Dispatch<React.SetStateAction<BookingRec[]>>, id: string, status: BookingRec["status"], successMsg: string) {
@@ -55,10 +55,25 @@ async function patchBookingStatus(setter: React.Dispatch<React.SetStateAction<Bo
 
 export function ManagerOverview() {
   const { user } = useAuth();
-  const myId = user?.id || "u-manager-1";
+  const myId = user?.id || "";
   const [bookings] = useManagerBookings();
-  const myProps = seedProperties.filter((p) => p.managerId === myId);
-  const myPayments = seedPayments.filter((p) => p.managerId === myId);
+  // Offline fallback mirrors the seed manager by email; the live API (real
+  // Better Auth ids) replaces it as soon as it answers.
+  const legacyId = user?.email === "manager2@nenyahome.com" ? "u-manager-2" : "u-manager-1";
+  const [myProps, setMyProps] = useState<PropertyRec[]>(() => seedProperties.filter((p) => p.managerId === legacyId));
+  const [myPayments, setMyPayments] = useState<PaymentRec[]>(() => seedPayments.filter((p) => p.managerId === legacyId));
+  useEffect(() => {
+    (async () => {
+      try {
+        const props = await apiFetch<PropertyRec[]>("/api/properties");
+        if (Array.isArray(props)) setMyProps(props.filter((p) => p.managerId === myId));
+      } catch { /* keep seed fallback */ }
+      try {
+        const pays = await apiFetch<PaymentRec[]>("/api/payments");
+        if (Array.isArray(pays)) setMyPayments(pays);
+      } catch { /* keep seed fallback */ }
+    })();
+  }, [myId]);
   const revenue = myPayments.filter((p) => p.status === "paid").reduce((a, p) => a + p.amountBDT, 0);
   const awaiting = bookings.filter((b) => b.status === "completed" && b.paymentStatus !== "paid");
   const statusData = ["pending", "confirmed", "preparation", "in_progress", "completed", "rejected", "cancelled"]
@@ -88,7 +103,7 @@ export function ManagerOverview() {
       <Panel title="Latest requests" sub="Accept or reject from Booking Requests" action={<Button asChild variant="mist" size="sm"><Link href="/dashboard/manager/bookings">Manage requests <ArrowRight className="h-4 w-4" /></Link></Button>}>
         <DataTable
           columns={[
-            { key: "customer", label: "Customer", render: (b: BookingRec) => <strong className="text-ink">{customerName(b.customerId)}</strong> },
+            { key: "customer", label: "Customer", render: (b: BookingRec) => <strong className="text-ink">{customerName(b.customerId, b.customerName)}</strong> },
             { key: "property", label: "Property", render: (b: BookingRec) => b.propertyName },
             { key: "dates", label: "Dates", render: (b: BookingRec) => `${formatDate(b.checkIn)} → ${formatDate(b.checkOut)}` },
             { key: "total", label: "Total", render: (b: BookingRec) => <strong className="text-ink">{formatBDT(b.total)}</strong> },
@@ -406,7 +421,7 @@ export function ManagerBookings() {
       <Panel title="All requests" sub={`${bookings.length} booking(s) for your properties`}>
         <DataTable
           columns={[
-            { key: "customer", label: "Customer", render: (b: BookingRec) => <span><strong className="block text-ink">{customerName(b.customerId)}</strong><span className="text-xs text-neutral-400">{b.contactNumber}</span></span> },
+            { key: "customer", label: "Customer", render: (b: BookingRec) => <span><strong className="block text-ink">{customerName(b.customerId, b.customerName)}</strong><span className="text-xs text-neutral-400">{b.contactNumber}</span></span> },
             { key: "property", label: "Property", render: (b: BookingRec) => <span className="font-semibold text-ink">{b.propertyName}</span> },
             { key: "dates", label: "Dates · guests", render: (b: BookingRec) => <span className="whitespace-nowrap">{formatDate(b.checkIn)} → {formatDate(b.checkOut)}<span className="block text-xs text-neutral-400">{b.guests} guest(s) · {b.purpose}</span></span> },
             { key: "location", label: "Location", render: (b: BookingRec) => propOf(b)?.location || "—" },
@@ -424,7 +439,7 @@ export function ManagerBookings() {
                 {b.status === "pending" && (
                   <>
                     <button type="button" onClick={() => patchBookingStatus(setBookings, b.id, "confirmed", "Booking confirmed — guest notified")} className="rounded-full bg-emerald-600 px-3.5 py-2 text-[12px] font-bold text-white transition hover:bg-emerald-700">Accept</button>
-                    <ConfirmButton title="Reject this request?" message={`${customerName(b.customerId)} will be notified. No payment was taken, so nothing to refund.`} confirmLabel="Reject booking" danger onConfirm={() => patchBookingStatus(setBookings, b.id, "rejected", "Booking rejected")} className="rounded-full bg-red-50 px-3.5 py-2 text-[12px] font-bold text-red-600 ring-1 ring-red-200 transition hover:bg-red-600 hover:text-white">
+                    <ConfirmButton title="Reject this request?" message={`${customerName(b.customerId, b.customerName)} will be notified. No payment was taken, so nothing to refund.`} confirmLabel="Reject booking" danger onConfirm={() => patchBookingStatus(setBookings, b.id, "rejected", "Booking rejected")} className="rounded-full bg-red-50 px-3.5 py-2 text-[12px] font-bold text-red-600 ring-1 ring-red-200 transition hover:bg-red-600 hover:text-white">
                       Reject
                     </ConfirmButton>
                   </>
@@ -436,7 +451,7 @@ export function ManagerBookings() {
         />
       </Panel>
       {current && (
-        <Panel title={`Request ${current.id}`} sub={`${current.propertyName} · ${customerName(current.customerId)}`}>
+        <Panel title={`Request ${current.id}`} sub={`${current.propertyName} · ${customerName(current.customerId, current.customerName)}`}>
           <div className="grid gap-5 sm:grid-cols-2">
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between"><dt className="text-neutral-500">Dates</dt><dd className="font-semibold text-ink">{formatDate(current.checkIn)} → {formatDate(current.checkOut)} ({current.nights}n)</dd></div>
@@ -482,7 +497,7 @@ export function ManagerStays() {
         <Panel key={g.title} title={g.title} sub={`${g.sub} · ${g.rows.length} stay(s)`}>
           <DataTable
             columns={[
-              { key: "customer", label: "Customer", render: (b: BookingRec) => <span><strong className="block text-ink">{customerName(b.customerId)}</strong><span className="text-xs text-neutral-400">{b.contactNumber}</span></span> },
+              { key: "customer", label: "Customer", render: (b: BookingRec) => <span><strong className="block text-ink">{customerName(b.customerId, b.customerName)}</strong><span className="text-xs text-neutral-400">{b.contactNumber}</span></span> },
               { key: "property", label: "Property · location", render: (b: BookingRec) => <span><span className="block font-semibold text-ink">{b.propertyName}</span><span className="text-xs text-neutral-400">{propOf(b)?.location}</span></span> },
               { key: "dates", label: "Dates · guests", render: (b: BookingRec) => <span className="whitespace-nowrap">{formatDate(b.checkIn)} → {formatDate(b.checkOut)}<span className="block text-xs text-neutral-400">{b.guests} guest(s)</span></span> },
               { key: "total", label: "Total", render: (b: BookingRec) => <strong className="whitespace-nowrap text-ink">{formatBDT(b.total)}</strong> },
@@ -526,7 +541,7 @@ export function ManagerPayments() {
       <Panel title="Awaiting payment" sub="Completed stays whose guests haven’t paid yet (test mode)">
         <DataTable
           columns={[
-            { key: "customer", label: "Customer", render: (b: BookingRec) => <strong className="text-ink">{customerName(b.customerId)}</strong> },
+            { key: "customer", label: "Customer", render: (b: BookingRec) => <strong className="text-ink">{customerName(b.customerId, b.customerName)}</strong> },
             { key: "property", label: "Property", render: (b: BookingRec) => b.propertyName },
             { key: "dates", label: "Stay", render: (b: BookingRec) => `${formatDate(b.checkIn)} → ${formatDate(b.checkOut)}` },
             { key: "amount", label: "Amount due", render: (b: BookingRec) => <strong className="text-ink">{formatBDT(b.total)}</strong> },
@@ -539,7 +554,7 @@ export function ManagerPayments() {
         <DataTable
           columns={[
             { key: "txn", label: "Transaction", render: (p: PaymentRec) => <span className="font-mono text-[12px] font-semibold text-ink">{p.txnId}</span> },
-            { key: "customer", label: "Customer", render: (p: PaymentRec) => customerName(p.customerId) },
+            { key: "customer", label: "Customer", render: (p: PaymentRec) => customerName(p.customerId, p.customerName) },
             { key: "amount", label: "Amount", render: (p: PaymentRec) => <span><strong className="text-ink">{formatBDT(p.amountBDT)}</strong><span className="block text-xs text-neutral-400">${(p.amountUSDcents / 100).toFixed(2)} test</span></span> },
             { key: "method", label: "Method", render: (p: PaymentRec) => <span className="capitalize">{p.method} · {p.gateway}</span> },
             { key: "date", label: "Date", render: (p: PaymentRec) => formatDate(p.createdAt) },
