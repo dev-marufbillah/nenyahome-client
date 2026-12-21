@@ -16,7 +16,7 @@ function buildAuth() {
   const uri = process.env.MONGODB_URI;
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!uri || uri.includes("<user>") || !secret) return null;
-  const client = new MongoClient(uri);
+  const client = new MongoClient(uri, { maxPoolSize: 10, minPoolSize: 0, maxIdleTimeMS: 15000 });
   const db = client.db("nenyahome");
   const googleId = process.env.GOOGLE_CLIENT_ID;
   const googleSecret = process.env.GOOGLE_CLIENT_SECRET;

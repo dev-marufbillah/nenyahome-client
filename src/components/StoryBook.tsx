@@ -105,10 +105,13 @@ export default function StoryBook({ pages }: { pages: BookPage[] }) {
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const scrollable = el.offsetHeight - window.innerHeight;
-    const ratio = Math.max(0.005, Math.min(0.995, count / total + 0.012));
+    // Land mid-segment ((count+0.5)/total) — NOT segment start: the previous
+    // count/total + tiny buffer was eaten by the Lenis offset, so flips
+    // never registered and Next/arrow keys appeared dead.
+    const ratio = count >= total ? 1 : Math.min(0.995, (count + 0.5) / total);
     const y = top + ratio * scrollable;
     const lenis = (window as unknown as { __lenis?: { scrollTo: (t: number, o?: object) => void } }).__lenis;
-    if (lenis) lenis.scrollTo(y, { offset: -56 });
+    if (lenis) lenis.scrollTo(y);
     else window.scrollTo({ top: y, behavior: "smooth" });
   };
 
