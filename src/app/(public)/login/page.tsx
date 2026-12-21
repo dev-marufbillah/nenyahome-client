@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -19,7 +19,7 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 function LoginInner() {
-  const { login, loginAsDemo } = useAuth();
+  const { login, loginAsDemo, loginWithGoogle, user, ready } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
   const [showPw, setShowPw] = useState(false);
@@ -50,15 +50,20 @@ function LoginInner() {
     } catch (e) { setError((e as Error).message); }
   };
 
+  // Returning from Google (or already signed in): go to the right dashboard.
+  useEffect(() => {
+    if (ready && user) finish(user.role);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, user]);
+
   const google = async () => {
-    if (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) {
-      try {
-        const { signIn } = await import("@/lib/auth-client");
-        await signIn.social({ provider: "google", callbackURL: "/dashboard/customer" });
-        return;
-      } catch { /* fall through */ }
+    try {
+      const redirect = params.get("redirect");
+      // Land back on /login so the provider adopts the session, then redirects by role.
+      await loginWithGoogle(redirect && redirect.startsWith("/") ? redirect : "/login");
+    } catch (e) {
+      toast.error("Google sign-in could not start", { description: (e as Error).message });
     }
-    toast.info("Google sign-in activates with the owner’s Google keys", { description: "Until then, use any demo button below — same account flow, instantly testable." });
   };
 
   return (

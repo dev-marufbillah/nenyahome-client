@@ -33,6 +33,8 @@ function buildAuth() {
       additionalFields: {
         role: { type: "string", required: false, defaultValue: "customer", input: false },
         contact: { type: "string", required: false },
+        status: { type: "string", required: false, defaultValue: "active", input: false },
+        businessId: { type: "string", required: false, input: false },
       },
     },
     plugins: [

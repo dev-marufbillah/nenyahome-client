@@ -13,7 +13,8 @@ const nextConfig = {
   // NEXT_PUBLIC_API_URL to the deployed server URL and this rewrite is skipped.
   async rewrites() {
     if (apiUrl) return [];
-    return [{ source: "/api/:path*", destination: "http://localhost:4000/api/:path*" }];
+    // Better Auth routes (/api/auth/*) must stay in this Next app — never proxy them.
+    return [{ source: "/api/:path((?!auth(?:/|$)).*)", destination: "http://localhost:4000/api/:path*" }];
   },
 };
 export default nextConfig;
