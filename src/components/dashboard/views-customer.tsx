@@ -35,7 +35,7 @@ export function useMyBookings(): [BookingRec[], React.Dispatch<React.SetStateAct
     });
     (async () => {
       try {
-        const data = await apiFetch<BookingRec[]>("/api/bookings/mine", {}, 6000);
+        const data = await apiFetch<BookingRec[]>("/api/bookings/mine");
         if (Array.isArray(data) && data.length) {
           // Merge server bookings with locally-saved ones (server copy wins
           // on duplicate ids so status changes from managers show through).

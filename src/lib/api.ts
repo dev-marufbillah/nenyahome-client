@@ -66,7 +66,7 @@ export function queryPropertiesLocal(q: PropertyQuery, source: PropertyRec[] = s
 export async function fetchProperties(q: PropertyQuery): Promise<{ data: PropertyRec[]; pagination: { page: number; limit: number; total: number; pages: number } }> {
   const params = new URLSearchParams(Object.entries(q).filter(([, v]) => v) as [string, string][]);
   try {
-    const res = await apiFetch<{ data: PropertyRec[]; pagination: { page: number; limit: number; total: number; pages: number } }>(`/api/properties?${params.toString()}`, {}, 6000);
+    const res = await apiFetch<{ data: PropertyRec[]; pagination: { page: number; limit: number; total: number; pages: number } }>(`/api/properties?${params.toString()}`);
     if (res?.data) return res;
     throw new Error("bad shape");
   } catch { return queryPropertiesLocal(q); }
@@ -105,7 +105,7 @@ export function askAssistantLocal(message: string): AssistantReply {
 
 export async function askAssistant(message: string): Promise<AssistantReply> {
   try {
-    const data = await apiFetch<AssistantReply>("/api/ai/chat", { method: "POST", body: JSON.stringify({ message }) }, 12000);
+    const data = await apiFetch<AssistantReply>("/api/ai/chat", { method: "POST", body: JSON.stringify({ message }) });
     if (data?.reply) return data;
     throw new Error("bad shape");
   } catch { return askAssistantLocal(message); }

@@ -14,7 +14,7 @@ export function useApiList<T>(path: string, fallback: T[]): [T[], Dispatch<SetSt
     let alive = true;
     (async () => {
       try {
-        const data = await apiFetch<T[]>(path, {}, 6000);
+        const data = await apiFetch<T[]>(path);
         if (alive && Array.isArray(data) && data.length) setList(data);
       } catch { /* keep seed fallback */ }
     })();

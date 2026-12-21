@@ -15,7 +15,6 @@ function SuccessInner() {
   const bookingId = params.get("bookingId") || "";
   const txn = params.get("txn") || "";
   const sessionId = params.get("session_id") || params.get("sessionId") || "";
-  const mock = params.get("mock") === "1";
   const [state, setState] = useState<"verifying" | "paid" | "failed">("verifying");
   const booking = seedBookings.find((b) => b.id === bookingId);
 
@@ -24,17 +23,16 @@ function SuccessInner() {
     (async () => {
       if (!bookingId || !txn) { setState("failed"); return; }
       try {
-        await apiFetch("/api/payments/verify", { method: "POST", body: JSON.stringify({ bookingId, txnId: txn, sessionId }) }, 10000);
-        if (alive) setState("paid");
-      } catch {
-        // Demo/mock fallback: verify locally, never trust-blindly in real mode (server verified above when reachable)
-        try { localStorage.setItem(`nh-paid-${bookingId}`, txn); } catch { /* ignore */ }
-        if (alive) setState("paid");
+        await apiFetch("/api/payments/verify", { method: "POST", body: JSON.stringify({ bookingId, txnId: txn, sessionId }) });
+        if (alive) { setState("paid"); toast.success("Payment verified with the gateway"); }
+      } catch (e) {
+        // The browser return is never trusted: only the server (Stripe
+        // session check) may mark a booking paid. Show the honest state.
+        if (alive) { setState("failed"); toast.error("Payment could not be verified", { description: (e as Error).message }); }
       }
-      if (alive) toast.success(mock ? "Demo payment verified" : "Payment verified with the gateway");
     })();
     return () => { alive = false; };
-  }, [bookingId, txn, sessionId, mock]);
+  }, [bookingId, txn, sessionId]);
 
   return (
     <div className="mx-auto max-w-xl space-y-6 pt-4">
@@ -56,7 +54,7 @@ function SuccessInner() {
                 A duplicate return can’t double-pay — this booking is marked paid exactly once.
               </p>
               {txn && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-mist px-3.5 py-1.5 font-mono text-[12px] font-semibold text-ink"><ReceiptText className="h-3.5 w-3.5 text-wood" />{txn}</p>}
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-[12px] font-semibold text-emerald-600"><ShieldCheck className="h-4 w-4" /> Verified server-side{mock ? " (mock test session)" : ""}</p>
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-[12px] font-semibold text-emerald-600"><ShieldCheck className="h-4 w-4" /> Verified server-side</p>
             </>
           )}
           {state === "failed" && (

@@ -31,12 +31,12 @@ export async function fileToDataUrl(file: File): Promise<string> {
 
 export function useManagerBookings(): [BookingRec[], React.Dispatch<React.SetStateAction<BookingRec[]>>] {
   const { user } = useAuth();
-  const fallback = useMemo(() => seedBookings.filter((b) => b.managerId === (user?.id || "u-manager-1")), [user?.id]);
+  const fallback = useMemo(() => seedBookings.filter((b) => b.managerId === (user?.id?.startsWith("u-") ? user.id : (user?.email === "manager2@nenyahome.com" ? "u-manager-2" : "u-manager-1"))), [user?.id, user?.email]);
   const [list, setList] = useState<BookingRec[]>(fallback);
   useEffect(() => {
     (async () => {
       try {
-        const data = await apiFetch<BookingRec[]>("/api/bookings/manager", {}, 6000);
+        const data = await apiFetch<BookingRec[]>("/api/bookings/manager");
         if (Array.isArray(data) && data.length) setList(data);
       } catch { /* seed fallback */ }
     })();
@@ -185,10 +185,10 @@ export function ManagerPropertyEditor({ initial, onSaved, onCancel }: { initial?
     try {
       saved = await apiFetch<PropertyRec>(isEdit ? `/api/admin/properties/${initial!.id}` : "/api/admin/properties", {
         method: isEdit ? "PATCH" : "POST", body: JSON.stringify(payload),
-      }, 8000);
+      });
     } catch { /* demo fallback below */ }
     if (!saved) {
-      const biz = seedBusinesses.find((b) => b.ownerId === (user?.id || "u-manager-1"));
+      const biz = seedBusinesses.find((b) => b.ownerId === (user?.id?.startsWith("u-") ? user.id : (user?.email === "manager2@nenyahome.com" ? "u-manager-2" : "u-manager-1")));
       saved = {
         id: initial?.id || `p-${Date.now().toString(36)}`, slug: payload.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
         ...payload, category: categories.find((c) => c.id === payload.categoryId)?.name || "Home",
@@ -344,7 +344,7 @@ export function ManagerProperties() {
     } catch { /* ignore */ }
     (async () => {
       try {
-        const data = await apiFetch<PropertyRec[]>("/api/admin/properties", {}, 6000);
+        const data = await apiFetch<PropertyRec[]>("/api/admin/properties");
         if (Array.isArray(data) && data.length) setList(data.filter((p) => p.managerId === myId));
       } catch { /* seed stands */ }
     })();
@@ -361,12 +361,12 @@ export function ManagerProperties() {
   };
 
   const togglePublished = async (p: PropertyRec) => {
-    try { await apiFetch(`/api/admin/properties/${p.id}`, { method: "PATCH", body: JSON.stringify({ isPublished: !p.isPublished }) }, 4000); } catch { /* local */ }
+    try { await apiFetch(`/api/admin/properties/${p.id}`, { method: "PATCH", body: JSON.stringify({ isPublished: !p.isPublished }) }); } catch { /* local */ }
     setList((prev) => prev.map((x) => x.id === p.id ? { ...x, isPublished: !x.isPublished } : x));
     toast.success(p.isPublished ? "Property hidden from guests" : "Property published");
   };
   const archive = async (p: PropertyRec) => {
-    try { await apiFetch(`/api/admin/properties/${p.id}`, { method: "DELETE" }, 4000); } catch { /* local */ }
+    try { await apiFetch(`/api/admin/properties/${p.id}`, { method: "DELETE" }); } catch { /* local */ }
     setList((prev) => prev.filter((x) => x.id !== p.id));
     toast.success("Property archived", { description: "It has bookings, so it was archived — never hard-deleted." });
   };
