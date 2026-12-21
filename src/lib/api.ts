@@ -14,7 +14,7 @@ export function demoUserHeader(): Record<string, string> {
   try { const u = JSON.parse(raw); return u?.id ? { "x-demo-user": u.id } : {}; } catch { return {}; }
 }
 
-export async function apiFetch<T = unknown>(path: string, init: RequestInit = {}, timeoutMs = 8000): Promise<T> {
+export async function apiFetch<T = unknown>(path: string, init: RequestInit = {}, timeoutMs = 30000): Promise<T> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
