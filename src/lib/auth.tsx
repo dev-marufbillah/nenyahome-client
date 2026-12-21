@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const clean = email.trim().toLowerCase();
     // 1) Real API (Better Auth JWT in production / dev-login locally)
     try {
-      const data = await apiFetch<{ token: string; user: UserRec }>("/api/auth/dev-login", { method: "POST", body: JSON.stringify({ email: clean }) }, 5000);
+      const data = await apiFetch<{ token: string; user: UserRec }>("/api/auth/dev-login", { method: "POST", body: JSON.stringify({ email: clean, password }) }, 5000);
       if (data?.user) return applyServerUser(data.user, data.token);
     } catch { /* fall through to demo check */ }
     // 2) Seeded demo accounts (local preview without server)

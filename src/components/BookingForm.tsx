@@ -55,6 +55,14 @@ export default function BookingForm({ property }: { property: PropertyRec }) {
     const payload = { propertyId: property.id, checkIn: values.checkIn, checkOut: values.checkOut, guests: values.guests, purpose: values.purpose, contactNumber: values.contactNumber, specialRequirements: values.specialRequirements || undefined };
     try {
       const booking = await apiFetch<BookingRec>("/api/bookings", { method: "POST", body: JSON.stringify(payload) });
+      // Keep a local copy too, so "My bookings" always shows this booking
+      // even if the API instance serving the list differs (demo hosting).
+      try {
+        const mine = JSON.parse(localStorage.getItem("nh-my-bookings") || "[]") as BookingRec[];
+        if (!mine.some((b) => b.id === booking.id)) {
+          localStorage.setItem("nh-my-bookings", JSON.stringify([booking, ...mine]));
+        }
+      } catch { /* ignore */ }
       setCreated(booking);
       toast.success("Quotation ready!", { description: `Server total ${formatBDT(booking.total)} · waiting for manager confirmation.` });
     } catch (e) {

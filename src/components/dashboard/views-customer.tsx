@@ -36,7 +36,16 @@ export function useMyBookings(): [BookingRec[], React.Dispatch<React.SetStateAct
     (async () => {
       try {
         const data = await apiFetch<BookingRec[]>("/api/bookings/mine", {}, 6000);
-        if (Array.isArray(data) && data.length) setList(data);
+        if (Array.isArray(data) && data.length) {
+          // Merge server bookings with locally-saved ones (server copy wins
+          // on duplicate ids so status changes from managers show through).
+          setList(() => {
+            const byId = new Map<string, BookingRec>();
+            for (const b of mine) byId.set(b.id, b);
+            for (const b of data) byId.set(b.id, b);
+            return Array.from(byId.values());
+          });
+        }
       } catch { /* seed + local fallback stands */ }
     })();
   }, [user]);
