@@ -95,7 +95,7 @@ All imagery comes from editable data (Admin → Site Content, manager property
 images) — nothing is hot-linked from a copyrighted source. Seed photos are
 free-to-use images served from `images.unsplash.com` (Unsplash License);
 the exact URLs live in `src/lib/data.ts` (and mirror the server seed) so
-every photo is replaceable from the dashboard.
+every photo is replaceable from the dashboard. This also covers the home-page discovery sections (hotspot pins, day/night photo, lifestyle gallery) — their defaults live in `siteContent` in `src/lib/data.ts` and are managed under Admin → Site Content.
 
 ## Scripts
 

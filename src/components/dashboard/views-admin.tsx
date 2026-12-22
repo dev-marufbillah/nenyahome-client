@@ -639,11 +639,11 @@ export function AdminSiteContent() {
   useEffect(() => {
     try {
       const local = localStorage.getItem("nh-site-content");
-      if (local) setContent(JSON.parse(local) as SiteContent);
+      if (local) setContent({ ...structuredClone(seedContent), ...(JSON.parse(local) as Partial<SiteContent>) });
     } catch { /* ignore */ }
     (async () => {
       const data = await tryApi("/api/admin/site-content");
-      if (data && typeof data === "object") setContent(data as SiteContent);
+      if (data && typeof data === "object") setContent({ ...structuredClone(seedContent), ...(data as Partial<SiteContent>) });
     })();
   }, []);
 
@@ -751,6 +751,70 @@ export function AdminSiteContent() {
           <button type="button" onClick={() => setContent((c) => ({ ...c, bookPages: [...c.bookPages, { title: "A new page", text: "Write this chapter of the NenyaHome story.", image: "" }] }))} className="inline-flex items-center gap-2 rounded-full border-2 border-dashed border-neutral-300 px-4 py-2.5 text-[13px] font-bold text-ink transition hover:border-wood hover:text-wood">
             <Plus className="h-4 w-4" /> Add book page
           </button>
+        </div>
+      </Panel>
+
+      <Panel title="Home discovery sections" sub="Hotspot photo & pins, day/night photo, lifestyle gallery, trust line and FAQ — all editable here">
+        <div className="space-y-6">
+          <div>
+            <p className="field-label">Hotspot section — main photo</p>
+            {imgField("Hotspot main photo", content.hotspotImage ?? "", (u) => setContent((c) => ({ ...c, hotspotImage: u })), "sc-hotspot-main")}
+          </div>
+          <div className="space-y-3">
+            <p className="field-label">Hotspot pins (position % on the photo)</p>
+            {(content.hotspotPins ?? []).map((pin, i) => (
+              <div key={i} className="rounded-[20px] bg-mist/70 p-4">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <input value={pin.label} onChange={(e) => setContent((c) => ({ ...c, hotspotPins: (c.hotspotPins ?? []).map((x, xi) => xi === i ? { ...x, label: e.target.value } : x) }))} className="field w-32 py-2 text-[13px]" aria-label={`Pin ${i + 1} label`} />
+                  <input type="number" min={0} max={100} value={pin.x} onChange={(e) => setContent((c) => ({ ...c, hotspotPins: (c.hotspotPins ?? []).map((x, xi) => xi === i ? { ...x, x: Number(e.target.value) } : x) }))} className="field w-20 py-2 text-[13px]" aria-label={`Pin ${i + 1} x percent`} />
+                  <input type="number" min={0} max={100} value={pin.y} onChange={(e) => setContent((c) => ({ ...c, hotspotPins: (c.hotspotPins ?? []).map((x, xi) => xi === i ? { ...x, y: Number(e.target.value) } : x) }))} className="field w-20 py-2 text-[13px]" aria-label={`Pin ${i + 1} y percent`} />
+                  <input value={pin.text} onChange={(e) => setContent((c) => ({ ...c, hotspotPins: (c.hotspotPins ?? []).map((x, xi) => xi === i ? { ...x, text: e.target.value } : x) }))} className="field flex-1 py-2 text-[13px]" aria-label={`Pin ${i + 1} text`} />
+                  {(content.hotspotPins ?? []).length > 1 && (
+                    <button type="button" onClick={() => setContent((c) => ({ ...c, hotspotPins: (c.hotspotPins ?? []).filter((_, xi) => xi !== i) }))} aria-label={`Remove pin ${i + 1}`} className="grid h-9 w-9 place-items-center rounded-full bg-red-50 text-red-600 ring-1 ring-red-200 transition hover:bg-red-600 hover:text-white"><X className="h-4 w-4" /></button>
+                  )}
+                </div>
+                {imgField(`Pin ${i + 1} photo`, pin.image, (u) => setContent((c) => ({ ...c, hotspotPins: (c.hotspotPins ?? []).map((x, xi) => xi === i ? { ...x, image: u } : x) })), `sc-pin-${i}`)}
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="field-label">Day/night section photo</p>
+            {imgField("Day and night photo", content.dayNightImage ?? "", (u) => setContent((c) => ({ ...c, dayNightImage: u })), "sc-daynight")}
+          </div>
+          <div className="space-y-3">
+            <p className="field-label">Life at NenyaHome gallery</p>
+            {(content.lifeGallery ?? []).map((item, i) => (
+              <div key={i} className="rounded-[20px] bg-mist/70 p-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <input value={item.caption} onChange={(e) => setContent((c) => ({ ...c, lifeGallery: (c.lifeGallery ?? []).map((x, xi) => xi === i ? { ...x, caption: e.target.value } : x) }))} className="field flex-1 py-2 text-[13px]" aria-label={`Gallery photo ${i + 1} caption`} />
+                  {(content.lifeGallery ?? []).length > 1 && (
+                    <button type="button" onClick={() => setContent((c) => ({ ...c, lifeGallery: (c.lifeGallery ?? []).filter((_, xi) => xi !== i) }))} aria-label={`Remove gallery photo ${i + 1}`} className="grid h-9 w-9 place-items-center rounded-full bg-red-50 text-red-600 ring-1 ring-red-200 transition hover:bg-red-600 hover:text-white"><X className="h-4 w-4" /></button>
+                  )}
+                </div>
+                {imgField(`Gallery photo ${i + 1}`, item.image, (u) => setContent((c) => ({ ...c, lifeGallery: (c.lifeGallery ?? []).map((x, xi) => xi === i ? { ...x, image: u } : x) })), `sc-life-${i}`)}
+              </div>
+            ))}
+            <button type="button" onClick={() => setContent((c) => ({ ...c, lifeGallery: [...(c.lifeGallery ?? []), { image: "", caption: "A new moment" }] }))} className="inline-flex items-center gap-2 rounded-full border-2 border-dashed border-neutral-300 px-4 py-2.5 text-[13px] font-bold text-ink transition hover:border-wood hover:text-wood"><Plus className="h-4 w-4" /> Add gallery photo</button>
+          </div>
+          <div>
+            <label htmlFor="sc-marquee" className="field-label">Trust marquee points (one per line)</label>
+            <textarea id="sc-marquee" value={(content.marqueePoints ?? []).join("\n")} onChange={(e) => setContent((c) => ({ ...c, marqueePoints: e.target.value.split("\n") }))} rows={4} className="field field-textarea resize-none text-[13px]" />
+          </div>
+          <div className="space-y-3">
+            <p className="field-label">FAQ items</p>
+            {(content.faqItems ?? []).map((item, i) => (
+              <div key={i} className="rounded-[20px] bg-mist/70 p-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <input value={item.q} onChange={(e) => setContent((c) => ({ ...c, faqItems: (c.faqItems ?? []).map((x, xi) => xi === i ? { ...x, q: e.target.value } : x) }))} className="field flex-1 py-2 text-[13px]" aria-label={`FAQ ${i + 1} question`} />
+                  {(content.faqItems ?? []).length > 1 && (
+                    <button type="button" onClick={() => setContent((c) => ({ ...c, faqItems: (c.faqItems ?? []).filter((_, xi) => xi !== i) }))} aria-label={`Remove FAQ ${i + 1}`} className="grid h-9 w-9 place-items-center rounded-full bg-red-50 text-red-600 ring-1 ring-red-200 transition hover:bg-red-600 hover:text-white"><X className="h-4 w-4" /></button>
+                  )}
+                </div>
+                <textarea value={item.a} onChange={(e) => setContent((c) => ({ ...c, faqItems: (c.faqItems ?? []).map((x, xi) => xi === i ? { ...x, a: e.target.value } : x) }))} rows={3} className="field field-textarea resize-none text-[13px]" aria-label={`FAQ ${i + 1} answer`} />
+              </div>
+            ))}
+            <button type="button" onClick={() => setContent((c) => ({ ...c, faqItems: [...(c.faqItems ?? []), { q: "New question", a: "Write the answer here." }] }))} className="inline-flex items-center gap-2 rounded-full border-2 border-dashed border-neutral-300 px-4 py-2.5 text-[13px] font-bold text-ink transition hover:border-wood hover:text-wood"><Plus className="h-4 w-4" /> Add FAQ</button>
+          </div>
         </div>
       </Panel>
 

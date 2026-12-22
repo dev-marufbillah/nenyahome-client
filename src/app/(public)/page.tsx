@@ -5,9 +5,15 @@ import StoryBook, { StaticBookPages } from "@/components/StoryBook";
 import ShelfGallery from "@/components/ShelfGallery";
 import { FeaturedSection, HowItWorks, CategoriesSection, WhySection, Testimonials, PartnerCTA } from "@/components/HomeSections";
 import { serverFetch, queryPropertiesLocal } from "@/lib/api";
-import { categories, properties as seedProperties, siteContent as seedContent, testimonials, reviews as seedReviews, seedBookings, type PropertyRec, type SiteContent } from "@/lib/data";
+import { categories, properties as seedProperties, siteContent as seedContent, testimonials, reviews as seedReviews, seedBookings, type PropertyRec, type SiteContent, type ReviewRec } from "@/lib/data";
 import NumbersStrip, { type HomeStats } from "@/components/NumbersStrip";
 import CategoryExplorer from "@/components/CategoryExplorer";
+import Hotspot from "@/components/Hotspot";
+import DayNightSlider from "@/components/DayNightSlider";
+import LifeGallery from "@/components/LifeGallery";
+import TrustMarquee from "@/components/TrustMarquee";
+import TestimonialsCarousel from "@/components/TestimonialsCarousel";
+import FaqAccordion from "@/components/FaqAccordion";
 
 export const dynamic = "force-dynamic";
 
@@ -20,16 +26,21 @@ export default async function HomePage() {
     avgRating: seedReviews.length ? Math.round((seedReviews.reduce((a, r) => a + r.rating, 0) / seedReviews.length) * 10) / 10 : 0,
     reviewCount: seedReviews.length,
   };
-  const [featured, all, serverContent, serverStats] = await Promise.all([
+  const [featured, all, serverContent, serverStats, serverReviews] = await Promise.all([
     serverFetch<PropertyRec[]>("/api/properties?featured=true&limit=3", featuredFallback),
     serverFetch<PropertyRec[]>("/api/properties?limit=24", seedProperties),
     serverFetch<SiteContent>("/api/site-content", seedContent),
     serverFetch<HomeStats>("/api/stats", statsFallback),
+    serverFetch<ReviewRec[]>("/api/reviews", seedReviews),
   ]);
   // Shallow-merge over the seed defaults so new editable fields always exist
   // even before an older saved document is updated by the admin.
   const content: SiteContent = { ...seedContent, ...serverContent };
   const stats: HomeStats = { ...statsFallback, ...serverStats };
+  const carouselReviews = (serverReviews?.length ? serverReviews : seedReviews).map((r) => {
+    const prop = all.find((x) => x.id === r.propertyId) || seedProperties.find((x) => x.id === r.propertyId);
+    return { ...r, propertyName: prop?.name || "NenyaHome stay", location: prop?.location || "" };
+  });
   const counts: Record<string, number> = {};
   for (const p of all) counts[p.categoryId] = (counts[p.categoryId] || 0) + 1;
   const featuredProperty = seedProperties.find((p) => p.id === "p2") || featured[0] || seedProperties[0];
@@ -48,8 +59,13 @@ export default async function HomePage() {
       <StoryBook pages={content.bookPages} />
       <CategoriesSection categories={categories} counts={counts} />
       <ShelfGallery properties={all.filter((p) => p.isPublished)} />
+      <Hotspot image={content.hotspotImage} pins={content.hotspotPins} />
+      <DayNightSlider dayImage={content.dayNightImage} nightImage={content.dayNightImage} />
+      <LifeGallery items={content.lifeGallery} />
+      <TrustMarquee points={content.marqueePoints} />
       <WhySection />
-      <Testimonials reviews={testimonials} />
+      <TestimonialsCarousel reviews={carouselReviews} />
+      <FaqAccordion items={content.faqItems} />
       <PartnerCTA />
     </IntroLoader>
   );

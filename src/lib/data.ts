@@ -130,6 +130,7 @@ export const businesses = [
 ];
 
 export interface TourStage { key: string; label: string; title: string; text: string; image: string; marker: { x: number; y: number }; focus: string }
+export interface HotspotPin { x: number; y: number; label: string; text: string; image: string }
 export interface BookPage { title: string; text: string; image: string }
 
 export const siteContent = {
@@ -153,5 +154,33 @@ export const siteContent = {
     { title: "Transparent pricing", text: "Total = price per night × nights. No negotiation, no hidden quotation games, no advance payment surprises.", image: img(IMG.bedroom2, 1200) },
     { title: "Meet the places", text: "From Gulshan penthouses to tea-garden cottages in Sylhet — 274+ stays and counting, each with its own real photos.", image: img(IMG.cabin, 1200) },
   ] as BookPage[],
+  hotspotImage: img(IMG.luxuryHouse, 1800),
+  hotspotPins: [
+    { x: 20, y: 36, label: "Kitchen", text: "A marble kitchen with room for eight to cook together.", image: img(IMG.kitchen, 700) },
+    { x: 79, y: 22, label: "Balcony", text: "Morning tea above the neighbourhood.", image: img(IMG.balcony, 700) },
+    { x: 40, y: 68, label: "Bedroom", text: "Crisp linen and blackout curtains for deep, quiet sleep.", image: img(IMG.bedroom1, 700) },
+    { x: 85, y: 76, label: "Garden", text: "A green corner made for slow evenings outside.", image: img(IMG.cabin, 700) },
+  ] as HotspotPin[],
+  dayNightImage: img(IMG.luxuryHouse, 1800),
+  lifeGallery: [
+    { image: img(IMG.living2, 900), caption: "Slow mornings in sunlit rooms" },
+    { image: img(IMG.villaExterior, 900), caption: "Evenings by your own pool" },
+    { image: img(IMG.kitchen, 900), caption: "Cooking together, laughing louder" },
+    { image: img(IMG.bedroom2, 900), caption: "Deep, quiet sleep" },
+    { image: img(IMG.balcony, 900), caption: "Tea above the city" },
+    { image: img(IMG.cabin, 900), caption: "Weekends near nature" },
+  ],
+  marqueePoints: [
+    "Verified homes only", "Fixed prices — no negotiation", "Pay only after your stay",
+    "Real photos, exact inclusions", "Managers checked by NenyaHome", "Free cancellation before check-in",
+  ],
+  faqItems: [
+    { q: "How do I book a home?", a: "Pick a verified home, choose your dates and guests, and send a booking request. The price is calculated instantly on the server — nightly rate × nights, fixed upfront with no negotiation. The property manager then confirms or declines, and you can track every stage from your dashboard." },
+    { q: "When do I pay?", a: "Only after your stay is completed. There is no advance payment to book or check in. Once the manager marks your stay as completed, you pay securely online and can download your receipt from your dashboard." },
+    { q: "Can I cancel a booking?", a: "Yes. Because nothing is paid in advance, cancelling before check-in is free. Open My Bookings, choose the stay, and cancel — or message the property manager if your plans change close to the date." },
+    { q: "How are the nightly prices calculated?", a: "One fixed price per night, set by the verified partner. Your total is simply price × nights, shown exactly before you confirm. No hidden fees and no price discussions after booking." },
+    { q: "I manage homes — how do I join as a partner?", a: "Apply from the Partner section on the home page. Our admin team verifies your business before your first listing goes live, so guests always see real photos and exact inclusions." },
+    { q: "What if something is not as described?", a: "Every home is verified before publishing and managers are checked by our team. If anything differs materially from its listing during your stay, contact us from the site — your completed-stay payment gives both sides a clear, fair record." },
+  ],
 };
 export type SiteContent = typeof siteContent;
