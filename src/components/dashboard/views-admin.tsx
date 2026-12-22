@@ -858,6 +858,21 @@ export function AdminSiteContent() {
         </div>
       </Panel>
 
+      <Panel title="Plan your stay calendar photos" sub="The photo strip on each page of the home-page desk calendar">
+        <div className="space-y-3">
+          {(content.calendarPhotos ?? []).map((img, i) => (
+            <div key={i} className="flex items-center gap-2 rounded-[20px] bg-mist/70 p-3">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-wood text-[12px] font-bold text-white">{i + 1}</span>
+              <div className="min-w-0 flex-1">{imgField(`Calendar photo ${i + 1}`, img, (u) => setContent((c) => ({ ...c, calendarPhotos: (c.calendarPhotos ?? []).map((x, xi) => xi === i ? u : x) })), `sc-cal-${i}`)}</div>
+              {(content.calendarPhotos ?? []).length > 1 && (
+                <button type="button" onClick={() => setContent((c) => ({ ...c, calendarPhotos: (c.calendarPhotos ?? []).filter((_, xi) => xi !== i) }))} aria-label={`Remove calendar photo ${i + 1}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-red-50 text-red-600 ring-1 ring-red-200 transition hover:bg-red-600 hover:text-white"><X className="h-4 w-4" /></button>
+              )}
+            </div>
+          ))}
+          <button type="button" onClick={() => setContent((c) => ({ ...c, calendarPhotos: [...(c.calendarPhotos ?? []), ""] }))} className="inline-flex items-center gap-2 rounded-full border-2 border-dashed border-neutral-300 px-4 py-2.5 text-[13px] font-bold text-ink transition hover:border-wood hover:text-wood"><Plus className="h-4 w-4" /> Add calendar photo</button>
+        </div>
+      </Panel>
+
       <div className="flex flex-wrap gap-3">
         <Button type="button" variant="wood" size="lg" onClick={save} disabled={busy}><Save className="h-4 w-4" /> {busy ? "Saving…" : "Save site content"}</Button>
         <Button type="button" variant="outline" size="lg" onClick={() => { setContent(structuredClone(seedContent)); toast.info("Reset to the original photos"); }}><RotateCcw className="h-4 w-4" /> Reset to originals</Button>

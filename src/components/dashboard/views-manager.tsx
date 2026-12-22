@@ -17,6 +17,7 @@ import { formatBDT, formatDate } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { ConfirmButton, DataTable, EmptyState, KpiCard, MonthlyRevenueChart, PageTitle, Panel, StatusBadge, StatusDonut, useApiList } from "./ui";
 import { cn } from "@/lib/utils";
+import CalendarFlip from "../CalendarFlip";
 
 export async function fileToDataUrl(file: File): Promise<string> {
   if (!file.type.startsWith("image/")) throw new Error("Please choose an image file (JPG, PNG or WebP).");
@@ -136,6 +137,7 @@ export function ManagerPropertyEditor({ initial, onSaved, onCancel }: { initial?
     maxGuests: "4", bedrooms: "2", bathrooms: "1", sizeSqft: "1200", houseRules: "", additionalInfo: "", isPublished: true,
   });
   const [images, setImages] = useState<string[]>(initial?.images || []);
+  const [blockedDates, setBlockedDates] = useState<string[]>(initial?.blockedDates || []);
   const [urlDraft, setUrlDraft] = useState("");
   const [features, setFeatures] = useState<FeatureRec[]>(initial?.features ? structuredClone(initial.features) : [
     { name: "", description: "", category: "Amenity" },
@@ -178,7 +180,7 @@ export function ManagerPropertyEditor({ initial, onSaved, onCancel }: { initial?
       pricePerNight: price, minNights: Math.max(1, Number(form.minNights) || 1), maxGuests: Math.max(1, Number(form.maxGuests) || 1),
       bedrooms: Math.max(0, Number(form.bedrooms) || 0), bathrooms: Math.max(0, Number(form.bathrooms) || 0),
       sizeSqft: Math.max(1, Number(form.sizeSqft) || 1), images, features: cleanFeatures,
-      houseRules: form.houseRules, additionalInfo: form.additionalInfo, isPublished: form.isPublished,
+      houseRules: form.houseRules, additionalInfo: form.additionalInfo, isPublished: form.isPublished, blockedDates,
     };
     setBusy(true);
     let saved: PropertyRec | null = null;
@@ -319,6 +321,21 @@ export function ManagerPropertyEditor({ initial, onSaved, onCancel }: { initial?
           <textarea id="pf-info" rows={3} value={form.additionalInfo} onChange={(e) => set("additionalInfo", e.target.value)} className="field field-textarea resize-none" placeholder="Caretaker, pickup, extras…" />
         </div>
       </div>
+
+      <fieldset className="rounded-[20px] bg-mist/60 p-4">
+        <legend className="flex items-center gap-2 px-1 text-sm font-bold text-ink"><CalendarCheck2 className="h-4 w-4 text-wood" /> Blocked dates <span className="font-normal text-neutral-400">— tap dates to block them off; guests can never book these days</span></legend>
+        <div className="mt-3">
+          <CalendarFlip
+            compact
+            photos={images}
+            mode="blocked"
+            value={{ checkIn: null, checkOut: null }}
+            onChange={() => undefined}
+            blockedDates={blockedDates}
+            onBlockedChange={setBlockedDates}
+          />
+        </div>
+      </fieldset>
 
       {error && <p className="rounded-[16px] bg-red-50 px-4 py-3 text-[13px] font-semibold text-red-700 ring-1 ring-red-200" role="alert">{error}</p>}
       <div className="flex flex-wrap gap-3">

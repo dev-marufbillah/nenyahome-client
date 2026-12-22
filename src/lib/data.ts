@@ -15,6 +15,7 @@ export interface PropertyRec {
   images: string[]; features: FeatureRec[]; houseRules: string; additionalInfo: string;
   managerId: string; businessName: string; isPublished: boolean; isArchived?: boolean; featured?: boolean; createdAt: string;
   avgRating?: number; reviewCount?: number;
+  blockedDates?: string[];
 }
 export interface BookingRec {
   id: string; propertyId: string; customerId: string; managerId: string; checkIn: string; checkOut: string;
@@ -184,6 +185,7 @@ export const siteContent = {
     { q: "What if something is not as described?", a: "Every home is verified before publishing and managers are checked by our team. If anything differs materially from its listing during your stay, contact us from the site — your completed-stay payment gives both sides a clear, fair record." },
   ],
   heroVideo: { poster: "/hero/poster.jpg", desktop: "/hero/hero-1080.mp4", mobile: "/hero/hero-720.mp4" },
+  calendarPhotos: [img(IMG.living1, 900), img(IMG.villaExterior, 900), img(IMG.kitchen, 900), img(IMG.bedroom2, 900), img(IMG.balcony, 900), img(IMG.cabin, 900), img(IMG.living2, 900)],
   heroCaptions: [
     { start: 0, end: 0.07, title: "From the sky at sunset", text: "The house glows at golden hour — pool, palms and garden below.", dotX: 50, dotY: 36 },
     { start: 0.07, end: 0.14, title: "Through the opening gate", text: "The gate swings open over the stone driveway.", dotX: 50, dotY: 62 },

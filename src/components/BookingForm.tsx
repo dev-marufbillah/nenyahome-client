@@ -12,6 +12,7 @@ import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatBDT, nightsBetween, todayISO } from "@/lib/utils";
 import { Button } from "./ui/button";
+import CalendarFlip from "./CalendarFlip";
 
 export default function BookingForm({ property }: { property: PropertyRec }) {
   const { user } = useAuth();
@@ -41,6 +42,10 @@ export default function BookingForm({ property }: { property: PropertyRec }) {
   });
 
   const checkIn = watch("checkIn"), checkOut = watch("checkOut"), guests = watch("guests");
+  const syncCalendar = (r: { checkIn: string | null; checkOut: string | null }) => {
+    setValue("checkIn", r.checkIn ?? "", { shouldValidate: true });
+    setValue("checkOut", r.checkOut ?? "", { shouldValidate: true });
+  };
   const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : 0;
   const validNights = nights > 0 ? nights : 0;
   const total = validNights * property.pricePerNight;
@@ -116,7 +121,13 @@ export default function BookingForm({ property }: { property: PropertyRec }) {
       </div>
       <p className="mt-1 flex items-center gap-1.5 text-xs text-neutral-500"><Clock3 className="h-3.5 w-3.5 text-wood" /> Minimum {property.minNights} night(s) · up to {property.maxGuests} guests · payment after stay</p>
 
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      <div className="mt-5">
+        <p className="field-label flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-wood" /> Pick your dates</p>
+        <CalendarFlip compact photos={property.images} value={{ checkIn: checkIn || null, checkOut: checkOut || null }} onChange={syncCalendar} minNights={property.minNights} blockedDates={property.blockedDates ?? []} />
+        <p className="mt-1 text-center text-xs text-neutral-400">Or type the dates below.</p>
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="bk-checkin" className="field-label flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-wood" /> Check-in</label>
           <input id="bk-checkin" type="date" min={todayISO()} className="field" {...register("checkIn")} aria-invalid={!!errors.checkIn} />

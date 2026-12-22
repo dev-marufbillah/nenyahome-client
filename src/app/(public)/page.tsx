@@ -14,6 +14,7 @@ import LifeGallery from "@/components/LifeGallery";
 import TrustMarquee from "@/components/TrustMarquee";
 import TestimonialsCarousel from "@/components/TestimonialsCarousel";
 import FaqAccordion from "@/components/FaqAccordion";
+import PlanStaySection from "@/components/PlanStaySection";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,7 @@ export default async function HomePage() {
       <noscript><StaticStageList stages={content.tourStages} /></noscript>
       <VirtualTour stages={content.tourStages} />
       <FeaturedSection properties={featured} />
+      <PlanStaySection photos={content.calendarPhotos} />
       <CategoryExplorer categories={categories} properties={all} />
       <HowItWorks />
       <noscript><StaticBookPages pages={content.bookPages} /></noscript>

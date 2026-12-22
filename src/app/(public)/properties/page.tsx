@@ -1,7 +1,7 @@
 "use client";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search, SlidersHorizontal, X, ChevronLeft, ChevronRight, SearchX } from "lucide-react";
+import { CalendarDays, Search, SlidersHorizontal, X, ChevronLeft, ChevronRight, SearchX } from "lucide-react";
 import { categories, properties as seedProperties, type PropertyRec } from "@/lib/data";
 import { fetchProperties, type PropertyQuery } from "@/lib/api";
 import PropertyCard from "@/components/PropertyCard";
@@ -31,12 +31,14 @@ function PropertyListInner() {
   const [minPrice, setMinPrice] = useState(searchParams.get("minPrice") || "");
   const [maxPrice, setMaxPrice] = useState(searchParams.get("maxPrice") || "");
   const [sort, setSort] = useState(searchParams.get("sort") || "");
+  const [checkIn, setCheckIn] = useState(searchParams.get("checkIn") || "");
+  const [checkOut, setCheckOut] = useState(searchParams.get("checkOut") || "");
 
   const query: PropertyQuery = useMemo(() => ({
     search: search || undefined, category: category || undefined, location: location || undefined,
-    minPrice: minPrice || undefined, maxPrice: maxPrice || undefined, sort: sort || undefined,
+    minPrice: minPrice || undefined, maxPrice: maxPrice || undefined, sort: sort || undefined, checkIn: checkIn || undefined, checkOut: checkOut || undefined,
     page: String(page), limit: "9",
-  }), [search, category, location, minPrice, maxPrice, sort, page]);
+  }), [search, category, location, minPrice, maxPrice, sort, page, checkIn, checkOut]);
 
   // Reflect filters in the URL (shareable, back-button friendly)
   useEffect(() => {
@@ -57,8 +59,8 @@ function PropertyListInner() {
     return () => { if (debounce.current) clearTimeout(debounce.current); };
   }, [query]);
 
-  const clearAll = () => { setSearch(""); setCategory(""); setLocation(""); setMinPrice(""); setMaxPrice(""); setSort(""); setPage(1); };
-  const hasFilters = search || category || location || minPrice || maxPrice || sort;
+  const clearAll = () => { setSearch(""); setCategory(""); setLocation(""); setMinPrice(""); setMaxPrice(""); setSort(""); setCheckIn(""); setCheckOut(""); setPage(1); };
+  const hasFilters = search || category || location || minPrice || maxPrice || sort || checkIn || checkOut;
   const setFilter = (fn: () => void) => { fn(); setPage(1); };
 
   return (
@@ -69,6 +71,26 @@ function PropertyListInner() {
           <h1 className="mt-2 text-balance text-4xl font-bold leading-[1.02] tracking-[-0.035em] text-ink sm:text-5xl">Verified homes, fixed nightly prices</h1>
           <p className="mt-3 text-[15px] leading-relaxed text-neutral-500">Search, filter and sort — every result comes live from the NenyaHome API with the server’s exact pricing.</p>
         </header>
+
+        {checkIn && checkOut && (
+          <div className="mt-5 flex flex-wrap items-center gap-3 rounded-[20px] bg-ink px-4 py-3.5 text-white shadow-soft" role="status">
+            <CalendarDays className="h-5 w-5 text-skyframe" aria-hidden />
+            <p className="text-sm font-semibold">
+              Available{" "}
+              <strong>{new Date(`${checkIn}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" })}</strong>
+              {" → "}
+              <strong>{new Date(`${checkOut}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" })}</strong>
+              {" · "}{Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86400000)} night(s) — overlaps removed by the server
+            </p>
+            <button
+              type="button"
+              onClick={() => setFilter(() => { setCheckIn(""); setCheckOut(""); })}
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-bold transition hover:bg-white hover:text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-skyframe"
+            >
+              <X className="h-4 w-4" aria-hidden /> Clear dates
+            </button>
+          </div>
+        )}
 
         {/* Filters */}
         <form className="sticky top-24 z-30 mt-8 rounded-[28px] bg-white p-4 shadow-soft ring-1 ring-black/5 sm:p-5" onSubmit={(e) => e.preventDefault()} aria-label="Property filters">

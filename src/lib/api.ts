@@ -1,4 +1,4 @@
-import { properties as seedProperties, reviews as seedReviews, type PropertyRec } from "./data";
+import { properties as seedProperties, reviews as seedReviews, seedBookings, type PropertyRec } from "./data";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 export const apiBase = API_BASE;
@@ -41,7 +41,7 @@ export async function serverFetch<T>(path: string, fallback: T): Promise<T> {
   } catch { return fallback; }
 }
 
-export interface PropertyQuery { search?: string; category?: string; location?: string; minPrice?: string; maxPrice?: string; sort?: string; page?: string; limit?: string; featured?: string }
+export interface PropertyQuery { search?: string; category?: string; location?: string; minPrice?: string; maxPrice?: string; sort?: string; page?: string; limit?: string; featured?: string; checkIn?: string; checkOut?: string }
 
 export function queryPropertiesLocal(q: PropertyQuery, source: PropertyRec[] = seedProperties) {
   let list = source.filter((p) => p.isPublished && !p.isArchived);
@@ -50,6 +50,17 @@ export function queryPropertiesLocal(q: PropertyQuery, source: PropertyRec[] = s
   if (q.category) { const catQ = q.category; list = list.filter((p) => p.categoryId === catQ || p.category?.toLowerCase() === catQ.toLowerCase()); }
   if (q.location) list = list.filter((p) => p.location.toLowerCase().includes(q.location!.toLowerCase()));
   if (q.minPrice) list = list.filter((p) => p.pricePerNight >= Number(q.minPrice));
+  if (q.checkIn && q.checkOut) {
+    const nights = Math.round((Date.parse(q.checkOut) - Date.parse(q.checkIn)) / 86400000);
+    if (nights > 0) {
+      const blocking = new Set(["confirmed", "preparation", "in_progress"]);
+      list = list.filter((p) =>
+        nights >= (p.minNights || 1) &&
+        !(p.blockedDates || []).some((d) => d >= q.checkIn! && d < q.checkOut!) &&
+        !seedBookings.some((b) => b.propertyId === p.id && (blocking.has(b.status) || (b.purpose === "blocked" && b.status !== "cancelled" && b.status !== "rejected")) && b.checkIn < q.checkOut! && b.checkOut > q.checkIn!),
+      );
+    }
+  }
   if (q.maxPrice) list = list.filter((p) => p.pricePerNight <= Number(q.maxPrice));
   if (q.sort === "price-asc") list = [...list].sort((a, b) => a.pricePerNight - b.pricePerNight);
   if (q.sort === "price-desc") list = [...list].sort((a, b) => b.pricePerNight - a.pricePerNight);
