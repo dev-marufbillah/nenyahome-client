@@ -48,7 +48,7 @@ export default async function HomePage() {
 
   return (
     <IntroLoader>
-      <Hero image={content.heroImage} badgeCount={content.heroBadgeCount} stat={content.heroStat} featured={featuredProperty} thumbs={thumbs} />
+      <Hero image={content.heroImage} badgeCount={content.heroBadgeCount} stat={content.heroStat} featured={featuredProperty} thumbs={thumbs} video={content.heroVideo} captions={content.heroCaptions} />
       <NumbersStrip stats={stats} />
       <noscript><StaticStageList stages={content.tourStages} /></noscript>
       <VirtualTour stages={content.tourStages} />

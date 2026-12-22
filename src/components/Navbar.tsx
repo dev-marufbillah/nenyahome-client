@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { Search, User, Phone, Menu, X, ChevronDown, LayoutDashboard, LogOut, Facebook, Instagram, Twitter } from "lucide-react";
+import XIcon from "@/components/XIcon";
+import { Search, User, Phone, Menu, X, ChevronDown, LayoutDashboard, LogOut, Facebook, Instagram } from "lucide-react";
 import { Logo } from "./Logo";
 import { useAuth, dashboardPath } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -185,7 +186,7 @@ export default function Navbar() {
             <div className="mt-4 flex items-center gap-2 px-2 text-white/70">
               <a href="#" aria-label="NenyaHome on Facebook" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-white/30 hover:bg-white hover:text-ink"><Facebook className="h-4 w-4" /></a>
               <a href="#" aria-label="NenyaHome on Instagram" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-white/30 hover:bg-white hover:text-ink"><Instagram className="h-4 w-4" /></a>
-              <a href="#" aria-label="NenyaHome on X" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-white/30 hover:bg-white hover:text-ink"><Twitter className="h-4 w-4" /></a>
+              <a href="#" aria-label="NenyaHome on X" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-white/30 hover:bg-white hover:text-ink"><XIcon className="h-3.5 w-3.5" /></a>
               <span className="ml-2 text-xs">Verified homes · Fixed pricing · Pay after stay</span>
             </div>
           </motion.nav>

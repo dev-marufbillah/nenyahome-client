@@ -131,6 +131,7 @@ export const businesses = [
 
 export interface TourStage { key: string; label: string; title: string; text: string; image: string; marker: { x: number; y: number }; focus: string }
 export interface HotspotPin { x: number; y: number; label: string; text: string; image: string }
+export interface HeroCaption { start: number; end: number; title: string; text: string; dotX: number; dotY: number }
 export interface BookPage { title: string; text: string; image: string }
 
 export const siteContent = {
@@ -182,5 +183,16 @@ export const siteContent = {
     { q: "I manage homes — how do I join as a partner?", a: "Apply from the Partner section on the home page. Our admin team verifies your business before your first listing goes live, so guests always see real photos and exact inclusions." },
     { q: "What if something is not as described?", a: "Every home is verified before publishing and managers are checked by our team. If anything differs materially from its listing during your stay, contact us from the site — your completed-stay payment gives both sides a clear, fair record." },
   ],
+  heroVideo: { poster: "/hero/poster.jpg", desktop: "/hero/hero-1080.mp4", mobile: "/hero/hero-720.mp4" },
+  heroCaptions: [
+    { start: 0, end: 0.07, title: "From the sky at sunset", text: "The house glows at golden hour — pool, palms and garden below.", dotX: 50, dotY: 36 },
+    { start: 0.07, end: 0.14, title: "Through the opening gate", text: "The gate swings open over the stone driveway.", dotX: 50, dotY: 62 },
+    { start: 0.14, end: 0.25, title: "Through the front door", text: "Into the light-filled foyer and living space.", dotX: 45, dotY: 58 },
+    { start: 0.25, end: 0.4, title: "Dining beside the kitchen", text: "One open room — long lunches by the marble island.", dotX: 56, dotY: 56 },
+    { start: 0.4, end: 0.47, title: "The marble island", text: "Built for slow cooking and gathering around.", dotX: 36, dotY: 70 },
+    { start: 0.47, end: 0.58, title: "Bedroom with a view", text: "Wake up to the terrace, the pool shining beyond.", dotX: 52, dotY: 60 },
+    { start: 0.58, end: 0.72, title: "Up to the terrace landing", text: "Wooden stairs to a calm landing and glass doors.", dotX: 56, dotY: 46 },
+    { start: 0.72, end: 1, title: "The back garden & pool", text: "Evenings end here — flowers, lawn and quiet water.", dotX: 74, dotY: 72 },
+  ] as HeroCaption[],
 };
 export type SiteContent = typeof siteContent;

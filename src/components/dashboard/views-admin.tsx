@@ -754,6 +754,46 @@ export function AdminSiteContent() {
         </div>
       </Panel>
 
+      <Panel title="Hero scroll video" sub="The video that plays as visitors scroll the big hero photo — poster, files and hologram captions">
+        <div className="space-y-4">
+          <div>
+            <p className="field-label">Video poster (first frame / fallback photo)</p>
+            {imgField("Hero video poster", content.heroVideo?.poster ?? "", (u) => setContent((c) => ({ ...c, heroVideo: { ...(c.heroVideo ?? { poster: "", desktop: "", mobile: "" }), poster: u } })), "sc-hero-poster")}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="sc-hero-desktop" className="field-label">Desktop video file URL</label>
+              <input id="sc-hero-desktop" value={content.heroVideo?.desktop ?? ""} onChange={(e) => setContent((c) => ({ ...c, heroVideo: { ...(c.heroVideo ?? { poster: "", desktop: "", mobile: "" }), desktop: e.target.value } }))} className="field" placeholder="/hero/hero-1080.mp4" />
+            </div>
+            <div>
+              <label htmlFor="sc-hero-mobile" className="field-label">Mobile video file URL</label>
+              <input id="sc-hero-mobile" value={content.heroVideo?.mobile ?? ""} onChange={(e) => setContent((c) => ({ ...c, heroVideo: { ...(c.heroVideo ?? { poster: "", desktop: "", mobile: "" }), mobile: e.target.value } }))} className="field" placeholder="/hero/hero-720.mp4" />
+            </div>
+          </div>
+          <div className="space-y-3">
+            <p className="field-label">Hologram captions (scroll ranges in %, dot position in %)</p>
+            {(content.heroCaptions ?? []).map((cap, i) => (
+              <div key={i} className="rounded-[20px] bg-mist/70 p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-[12px] font-bold text-white">{i + 1}</span>
+                  <input type="number" min={0} max={100} value={Math.round(cap.start * 100)} onChange={(e) => setContent((c) => ({ ...c, heroCaptions: (c.heroCaptions ?? []).map((x, xi) => xi === i ? { ...x, start: Number(e.target.value) / 100 } : x) }))} className="field w-20 py-2 text-[13px]" aria-label={`Caption ${i + 1} starts at percent`} />
+                  <span className="text-neutral-400" aria-hidden>→</span>
+                  <input type="number" min={0} max={100} value={Math.round(cap.end * 100)} onChange={(e) => setContent((c) => ({ ...c, heroCaptions: (c.heroCaptions ?? []).map((x, xi) => xi === i ? { ...x, end: Number(e.target.value) / 100 } : x) }))} className="field w-20 py-2 text-[13px]" aria-label={`Caption ${i + 1} ends at percent`} />
+                  <input value={cap.title} onChange={(e) => setContent((c) => ({ ...c, heroCaptions: (c.heroCaptions ?? []).map((x, xi) => xi === i ? { ...x, title: e.target.value } : x) }))} className="field flex-1 py-2 text-[13px]" aria-label={`Caption ${i + 1} title`} />
+                  <input type="number" min={0} max={100} value={cap.dotX} onChange={(e) => setContent((c) => ({ ...c, heroCaptions: (c.heroCaptions ?? []).map((x, xi) => xi === i ? { ...x, dotX: Number(e.target.value) } : x) }))} className="field w-20 py-2 text-[13px]" aria-label={`Caption ${i + 1} dot x percent`} />
+                  <input type="number" min={0} max={100} value={cap.dotY} onChange={(e) => setContent((c) => ({ ...c, heroCaptions: (c.heroCaptions ?? []).map((x, xi) => xi === i ? { ...x, dotY: Number(e.target.value) } : x) }))} className="field w-20 py-2 text-[13px]" aria-label={`Caption ${i + 1} dot y percent`} />
+                  {(content.heroCaptions ?? []).length > 1 && (
+                    <button type="button" onClick={() => setContent((c) => ({ ...c, heroCaptions: (c.heroCaptions ?? []).filter((_, xi) => xi !== i) }))} aria-label={`Remove caption ${i + 1}`} className="grid h-9 w-9 place-items-center rounded-full bg-red-50 text-red-600 ring-1 ring-red-200 transition hover:bg-red-600 hover:text-white"><X className="h-4 w-4" /></button>
+                  )}
+                </div>
+                <input value={cap.text} onChange={(e) => setContent((c) => ({ ...c, heroCaptions: (c.heroCaptions ?? []).map((x, xi) => xi === i ? { ...x, text: e.target.value } : x) }))} className="field mt-3 py-2 text-[13px]" aria-label={`Caption ${i + 1} text`} />
+              </div>
+            ))}
+            <button type="button" onClick={() => setContent((c) => { const arr = c.heroCaptions ?? []; const last = arr[arr.length - 1]; const start = last ? last.end : 0; return { ...c, heroCaptions: [...arr, { start, end: Math.min(1, start + 0.12), title: "New moment", text: "Describe what is visible here.", dotX: 50, dotY: 50 }] }; })} className="inline-flex items-center gap-2 rounded-full border-2 border-dashed border-neutral-300 px-4 py-2.5 text-[13px] font-bold text-ink transition hover:border-wood hover:text-wood"><Plus className="h-4 w-4" /> Add caption</button>
+          </div>
+        </div>
+      </Panel>
+
       <Panel title="Home discovery sections" sub="Hotspot photo & pins, day/night photo, lifestyle gallery, trust line and FAQ — all editable here">
         <div className="space-y-6">
           <div>

@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { Facebook, Instagram, Twitter, Mail, Phone, MapPin, Send, CheckCircle2 } from "lucide-react";
+import XIcon from "./XIcon";
+import { Facebook, Instagram, Mail, Phone, MapPin, Send, CheckCircle2 } from "lucide-react";
 import { Logo } from "./Logo";
 
 export default function Footer() {
@@ -26,7 +27,7 @@ export default function Footer() {
               {[
                 { label: "Facebook", Icon: Facebook },
                 { label: "Instagram", Icon: Instagram },
-                { label: "X", Icon: Twitter },
+                { label: "X", Icon: XIcon },
               ].map(({ label, Icon }) => (
                 <a key={label} href="#" aria-label={`NenyaHome on ${label}`} className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-white/30 transition hover:bg-white hover:text-ink">
                   <Icon className="h-[18px] w-[18px]" />
