@@ -7,6 +7,7 @@ import { FeaturedSection, HowItWorks, CategoriesSection, WhySection, Testimonial
 import { serverFetch, queryPropertiesLocal } from "@/lib/api";
 import { categories, properties as seedProperties, siteContent as seedContent, testimonials, reviews as seedReviews, seedBookings, type PropertyRec, type SiteContent } from "@/lib/data";
 import NumbersStrip, { type HomeStats } from "@/components/NumbersStrip";
+import CategoryExplorer from "@/components/CategoryExplorer";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,7 @@ export default async function HomePage() {
       <noscript><StaticStageList stages={content.tourStages} /></noscript>
       <VirtualTour stages={content.tourStages} />
       <FeaturedSection properties={featured} />
+      <CategoryExplorer categories={categories} properties={all} />
       <HowItWorks />
       <noscript><StaticBookPages pages={content.bookPages} /></noscript>
       <StoryBook pages={content.bookPages} />
