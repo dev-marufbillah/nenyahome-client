@@ -22,6 +22,7 @@ export default function Navbar() {
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [rise, setRise] = useState(true); // false only while the home intro video plays
   const [profileOpen, setProfileOpen] = useState(false);
   const prevY = useRef(0);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -42,6 +43,16 @@ export default function Navbar() {
 
   useEffect(() => { setOpen(false); setProfileOpen(false); }, [pathname]);
   useEffect(() => { if (open) setHidden(false); }, [open ]);
+  // Intro hand-off: if the drone intro is playing on home, start lowered/faded
+  // and rise in softly when it lands. Everywhere else this has no effect.
+  useEffect(() => {
+    if (!document.documentElement.classList.contains("nh-intro-active")) return;
+    setRise(false);
+    const done = () => setRise(true);
+    window.addEventListener("nh:intro-done", done, { once: true });
+    const t = setTimeout(() => setRise(true), 45000); // safety, never stuck hidden
+    return () => { window.removeEventListener("nh:intro-done", done); clearTimeout(t); };
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); setProfileOpen(false); } };
     window.addEventListener("keydown", onKey);
@@ -53,7 +64,7 @@ export default function Navbar() {
   return (
     <motion.header
       className="pointer-events-none fixed inset-x-0 top-0 z-[80] px-3 pt-3 sm:px-6 sm:pt-5"
-      animate={{ y: hidden && !open ? -130 : 0 }}
+      animate={{ y: hidden && !open ? -130 : rise ? 0 : -18, opacity: rise ? 1 : 0 }}
       transition={{ type: "spring", stiffness: 160, damping: 24 }}
       aria-label="Site navigation"
     >
